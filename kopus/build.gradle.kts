@@ -29,8 +29,10 @@ val generatedSrcDir = layout.buildDirectory.dir("generated/kopus/commonMain/kotl
 
 val generateBuildFlags by tasks.registering {
     val outputDir = generatedSrcDir
+    // A local copy, so doLast does not capture the build script (not storable in the configuration cache)
+    val fullVariant = isFullVariant
     outputs.dir(outputDir)
-    inputs.property("isFullVariant", isFullVariant)
+    inputs.property("isFullVariant", fullVariant)
 
     doLast {
         val dir = outputDir.get().asFile.resolve("eu/buney/kopus")
@@ -39,11 +41,11 @@ val generateBuildFlags by tasks.registering {
             """
             |/*
             | * Generated file - do not edit manually.
-            | * Build variant: ${if (isFullVariant) "kopus-full" else "kopus"}
+            | * Build variant: ${if (fullVariant) "kopus-full" else "kopus"}
             | */
             |package eu.buney.kopus
             |
-            |internal const val IS_FULL_VARIANT = $isFullVariant
+            |internal const val IS_FULL_VARIANT = $fullVariant
             """.trimMargin()
         )
     }
