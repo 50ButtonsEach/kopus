@@ -91,10 +91,11 @@ kotlin {
         publishLibraryVariants("release")
     }
 
-    val iosTargets = listOf(
+    val appleTargets = listOf(
         iosArm64(),
         iosX64(),
         iosSimulatorArm64(),
+        macosArm64(),
     )
     jvm()
 
@@ -109,7 +110,7 @@ kotlin {
         }
     }
 
-    iosTargets.forEach { target ->
+    appleTargets.forEach { target ->
 
         target.compilations.getByName("main") {
             cinterops {
@@ -179,8 +180,6 @@ val buildJniLinuxWindows by tasks.register<Exec>("buildJniLinuxWindows") {
     group       = "native"
     description = "Build Opus + JNI libs in Docker"
 
-    workingDir = File("/opt/homebrew/bin/")
-
     inputs.file(dockerContextFile)
     inputs.dir(jniSources)
     inputs.property("variant", isFullVariant)
@@ -188,7 +187,7 @@ val buildJniLinuxWindows by tasks.register<Exec>("buildJniLinuxWindows") {
 
     environment("DOCKER_BUILDKIT", "1")
     val variantArg = if (isFullVariant) "full" else "base"
-    commandLine("bash", "-c", "/opt/homebrew/bin/docker build --build-arg OPUS_VARIANT=$variantArg -o ${jniDockerOutputDir.get().asFile.absolutePath} ${dockerContext.absolutePath}")
+    commandLine("bash", "-c", "docker build --build-arg OPUS_VARIANT=$variantArg -o ${jniDockerOutputDir.get().asFile.absolutePath} ${dockerContext.absolutePath}")
 }
 
 val buildOpusAppleDir = layout.buildDirectory.dir(opusBuildDirName)
@@ -238,6 +237,13 @@ val buildOpusAndroid by tasks.register<Exec>("buildOpusAndroid") {
 }
 
 tasks.named { "ios" in it }.configureEach {
+    if (!project.hasProperty("ci.skip.native.build")) {
+        dependsOn(buildOpusApple)
+    }
+}
+
+// cinterop links libopus.a into the klib, so the Apple static libraries must exist first
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.CInteropProcess>().configureEach {
     if (!project.hasProperty("ci.skip.native.build")) {
         dependsOn(buildOpusApple)
     }
