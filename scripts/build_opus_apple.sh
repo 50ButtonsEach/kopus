@@ -48,6 +48,14 @@ for entry in "${TARGETS[@]}"; do
     *) echo "Unknown combo $ARCH/$SDK"; exit 1 ;;
   esac
 
+  # Same minimum OS as Kotlin/Native's defaults, so the library never asks for a newer OS than the
+  # Kotlin code it is linked into (without it clang targets the SDK version and ld warns at app link)
+  case "$SDK" in
+    iphoneos)        MIN_VERSION="-miphoneos-version-min=15.0" ;;
+    iphonesimulator) MIN_VERSION="-mios-simulator-version-min=15.0" ;;
+    macosx)          MIN_VERSION="-mmacosx-version-min=12.0" ;;
+  esac
+
   # Normalize output path: remove 'simulator' suffix from SDK name
   PREFIX="$OUT_ROOT/${SDK%%simulator}/$ARCH"
   mkdir -p "$PREFIX"
@@ -62,7 +70,7 @@ for entry in "${TARGETS[@]}"; do
         --host="$HOST" \
         --disable-rtcd \
         CC="$(xcrun --sdk $SDK --find clang)" \
-        CFLAGS="-isysroot $(xcrun --sdk $SDK --show-sdk-path) -O3 -arch $ARCH" \
+        CFLAGS="-isysroot $(xcrun --sdk $SDK --show-sdk-path) -O3 -arch $ARCH $MIN_VERSION" \
         --prefix="$PREFIX" \
         $EXTRA_CONFIGURE_FLAGS
     make -j"$(sysctl -n hw.ncpu)"
