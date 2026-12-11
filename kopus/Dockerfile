@@ -97,7 +97,7 @@ WORKDIR /jni
 RUN DRED_FLAG="" && \
     if [ "$OPUS_VARIANT" = "full" ]; then DRED_FLAG="-DKOPUS_ENABLE_DRED=ON"; fi && \
     cmake -B build -S . \
-        -DJAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64 \
+        -DJAVA_HOME=$(ls -d /usr/lib/jvm/java-17-openjdk-* | head -1) \
         -DOPUS_INCLUDE_DIR=/out/linux/x86_64/include/opus \
         -DOPUS_LIB_PATH=/out/linux/x86_64/lib/libopus.a \
         $DRED_FLAG \
@@ -111,7 +111,7 @@ WORKDIR /jni
 RUN DRED_FLAG="" && \
     if [ "$OPUS_VARIANT" = "full" ]; then DRED_FLAG="-DKOPUS_ENABLE_DRED=ON"; fi && \
     cmake -B build -S . \
-        -DJAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64 \
+        -DJAVA_HOME=$(ls -d /usr/lib/jvm/java-17-openjdk-* | head -1) \
         -DOPUS_INCLUDE_DIR=/out/linux/arm64/include/opus \
         -DOPUS_LIB_PATH=/out/linux/arm64/lib/libopus.a \
         $DRED_FLAG \
